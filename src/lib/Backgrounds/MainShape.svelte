@@ -16,7 +16,6 @@
 			100% calc(60% - 50vw * var(--slope)),
 			0 calc(60% + 50vw * var(--slope))
 		);
-		opacity: 25%;
 		pointer-events: none;
 		z-index: -1;
 	}

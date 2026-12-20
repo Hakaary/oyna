@@ -41,14 +41,17 @@
 		min-height: 10.5rem;
 	}
 
+	/* same tones as the page background, so the rows blend with it */
 	.projects-list-element:nth-child(odd) {
-		--colour: rgb(205 65 43 / 50%);
-		--colour-hover: rgb(224 70 46 / 58%);
+		--tone: var(--bg-shape);
+		--colour: color-mix(in srgb, var(--tone) 75%, transparent);
+		--colour-hover: color-mix(in srgb, color-mix(in srgb, var(--bg-3) 32%, var(--bg-1)) 80%, transparent);
 	}
 
 	.projects-list-element:nth-child(even) {
-		--colour: rgb(39 52 58 / 90%);
-		--colour-hover: rgb(30 42 49 / 94%);
+		--tone: var(--bg-1);
+		--colour: color-mix(in srgb, var(--tone) 90%, transparent);
+		--colour-hover: color-mix(in srgb, color-mix(in srgb, var(--bg-1) 85%, black) 94%, transparent);
 	}
 
 	/* hovered row grows over its neighbours without moving them */

@@ -6,5 +6,5 @@
 </script>
 
 <Navbar navbarColor="var(--bg-4)" hoverColor="var(--bg-3)" elementsColor="var(--text-1)" />
-<MainShape color="var(--bg-3)" />
+<MainShape color="var(--bg-shape)" />
 <slot />
