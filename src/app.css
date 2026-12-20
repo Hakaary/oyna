@@ -1,7 +1,8 @@
 :root {
-	font-size: 21px;
-	font-family: 'Roboto', sans-serif;
+	font-size: clamp(16px, 0.9vw + 11px, 21px);
+	font-family: 'Roboto Variable', Roboto, system-ui, sans-serif;
 	font-weight: 600;
+	color-scheme: dark;
 
 	--text-1: #90e7f7;
 	--text-2: #6e1616;
@@ -11,6 +12,22 @@
 	--bg-2: #9ea5a8;
 	--bg-3: #cd412b;
 	--bg-4: #222629;
+
+	--nav-width: 5rem;
+	--nav-height: 4rem;
+	--page-padding: clamp(1rem, 4vw, 3rem);
+	--radius: 8px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	overflow-x: clip;
 }
 
 body {
@@ -37,7 +54,38 @@ ul {
 	margin: 0;
 }
 
+img,
+svg {
+	max-width: 100%;
+}
+
 main {
-	margin-left: 5rem;
+	margin-left: var(--nav-width);
 	padding: 1rem;
+}
+
+@media (max-width: 768px) {
+	main {
+		margin-left: 0;
+		padding-bottom: calc(var(--nav-height) + 1rem);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	* {
+		animation: none !important;
+		transition: none !important;
+	}
+}
+
+@property --wash {
+	syntax: '<color>';
+	inherits: false;
+	initial-value: transparent;
+}
+
+@property --reach {
+	syntax: '<percentage>';
+	inherits: false;
+	initial-value: 100%;
 }

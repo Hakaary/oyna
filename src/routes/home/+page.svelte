@@ -1,5 +1,9 @@
 <script>
 	import TextChanger from '$lib/TextChanger/TextChanger.svelte';
+	import Photo from '$lib/Photo/Photo.svelte';
+
+	// put your picture in static/me/ and set it here, e.g. '/me/photo.webp'
+	const photoSrc = null;
 
 	const words = [
 		'ventana',
@@ -18,86 +22,92 @@
 	];
 </script>
 
+<svelte:head>
+	<title>Luis Reyero</title>
+	<meta name="description" content="Luis Reyero - developer portfolio" />
+</svelte:head>
+
 <main id="home">
-	<ul class="column column-1">
-		<li class="column-1-element intro">
-			<span class="column-1-text intro"> Hello, it's me </span>
-		</li>
-		<li class="column-1-element name">
-			<span class="column-1-text name"> Luis Reyero </span>
-		</li>
-		<li class="column-1-element role">
-			<span class="column-1-text role"> developer </span>
-		</li>
-		<li class="column-1-element space" />
-		<li class="column-1-element window">
-			<span class="column-1-text window">
-				and this is my <TextChanger color="var(--text-3)" {words} />
-			</span>
-		</li>
-		<li class="column-1-element window">
-			<span class="column-1-text window"> to the world </span>
-		</li>
-	</ul>
-	<ul class="column column-2">
-		<li class="column-2-element"><span>PHOTO</span></li>
-	</ul>
+	<div class="text">
+		<p class="intro">Hello, it's me</p>
+		<h1>Luis Reyero</h1>
+		<p class="role">developer</p>
+		<p class="window">
+			and this is my <TextChanger color="var(--text-3)" {words} /><br />to the world
+		</p>
+	</div>
+	<Photo src={photoSrc} />
 </main>
 
 <style>
 	#home {
-		display: flex;
-		flex-direction: row;
-		padding-left: 6.5rem;
-		padding-top: 20vh;
+		display: grid;
+		grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+		align-items: center;
+		gap: clamp(2rem, 5vw, 6rem);
+		min-height: 100dvh;
+		padding: var(--page-padding);
+		padding-left: calc(var(--page-padding) + 2vw);
+		box-sizing: border-box;
 	}
 
-	.column {
-		width: 50%;
-		text-align: left;
-		list-style: none;
+	p,
+	h1 {
+		margin: 0;
 	}
 
-	.column-1-element.intro {
-		font-size: 40px;
+	.intro {
+		font-size: clamp(1.4rem, 3vw, 2.8rem);
 	}
 
-	.column-1-text.name {
-		font-size: 80px;
+	h1 {
+		font-size: clamp(2.8rem, 8vw, 7rem);
+		line-height: 1.05;
+		overflow-wrap: anywhere;
 	}
 
-	.column-1-text.role {
-		font-size: 50px;
+	.role,
+	.window {
+		font-size: clamp(1.5rem, 3.6vw, 3.4rem);
+	}
+
+	.role {
 		color: var(--text-3);
 	}
 
-	.column-1-element.space {
-		height: 80px;
-	}
-
-	.column-1-element.window {
-		font-size: 50px;
+	.window {
+		margin-top: 2.5rem;
 		color: var(--text-1);
 	}
 
-	.column-1-text.window {
-		display: flex;
-		align-items: center;
+	#home :global(.photo) {
+		width: min(100%, 62dvh);
+		justify-self: center;
 	}
 
-	@media (min-width: 1351px) {
-		.column {
-			height: auto;
-		}
-	}
-
-	@media (max-width: 1350px) {
+	@media (max-width: 1100px) {
 		#home {
-			flex-direction: column;
+			grid-template-columns: minmax(0, 1fr);
+			align-content: center;
+			padding-left: var(--page-padding);
 		}
 
-		.column {
-			width: 100%;
+		h1 {
+			font-size: clamp(2.6rem, 10vw, 6rem);
+		}
+
+		.intro {
+			font-size: clamp(1.4rem, 4vw, 2.2rem);
+		}
+
+		.role,
+		.window {
+			font-size: clamp(1.5rem, 5.5vw, 3rem);
+		}
+
+		#home :global(.photo) {
+			width: min(100%, 26rem);
+			justify-self: start;
 		}
 	}
 </style>

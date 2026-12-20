@@ -1,60 +1,51 @@
 <script>
 	export let Icon;
-
-	export let height = '70px';
-	export let width = '180px';
-	export let color;
 	export let label;
-
-	export let spacerWidth = '16px';
-	export let iconPaddingLeft = '10px';
-	export let iconSize = '2.5rem';
-
 	export let link;
+	export let download = false;
 </script>
 
 <div class="label">
 	<a
 		class="square"
-		style="background-color: {color}; height: {height}; width: {width}; padding-left: {iconPaddingLeft};"
 		href={link}
-		target="_blank"
+		download={download ? '' : null}
+		target={link.startsWith('http') ? '_blank' : null}
+		rel="noopener noreferrer"
 	>
-		<div class="square-icon">
-			<svelte:component this={Icon} color="white" size={iconSize} />
-		</div>
-		<div class="spacer" style="width: {spacerWidth};" />
-		<span id="label-text">
-			{label}
-		</span>
+		<span class="square-icon"><svelte:component this={Icon} color="white" size="2.3rem" /></span>
+		{label}
 	</a>
-	<div class="pointer">
-		<div class="triangle" style="background-color: {color};" />
-	</div>
 </div>
 
 <style>
 	.label {
 		display: flex;
+		align-items: center;
+		padding-right: 16px;
 	}
 
 	.square {
+		position: relative;
+		width: clamp(10rem, 55vw, 190px);
 		height: 70px;
-		border-radius: 8px;
+		padding-left: 12px;
+		border-radius: var(--radius);
+		background-color: var(--bg-4);
 		display: flex;
 		align-items: center;
-		justify-content: flex-start;
+		gap: 26px;
 		transition: transform 0.3s;
 		text-decoration: none;
 		color: var(--text-1);
 	}
 
 	.square:hover {
-		cursor: pointer;
 		transform: scale(1.15);
 	}
 
 	.square-icon {
+		display: flex;
 		transition: transform 0.3s;
 	}
 
@@ -62,18 +53,26 @@
 		transform: rotate(360deg);
 	}
 
-	#label-text {
-		user-select: none;
+	.square:focus-visible {
+		outline: 2px solid var(--text-1);
+		outline-offset: 4px;
 	}
 
-	.pointer {
-		display: flex;
-		align-items: center;
-	}
-
-	.triangle {
+	.square::after {
+		content: '';
+		position: absolute;
+		left: calc(100% - 2px);
+		top: 50%;
+		width: 18px;
 		height: 30px;
-		width: 16px;
+		margin-top: -15px;
+		background-color: var(--bg-4);
 		clip-path: polygon(100% 50%, 0 0, 0 100%);
+		transition: width 0.3s;
+	}
+
+	.square:hover::after,
+	.square:focus-visible::after {
+		width: 28px;
 	}
 </style>

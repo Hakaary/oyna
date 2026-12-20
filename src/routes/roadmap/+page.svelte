@@ -1,23 +1,36 @@
 <script>
+	import Roles from '$lib/Roles/Roles.svelte';
+	import { roadmap } from '$lib/data/roadmap.js';
 </script>
 
-<main id="roadmap">
-	<div class="experience"></div>
+<svelte:head>
+	<title>Roadmap · Luis Reyero</title>
+</svelte:head>
+
+<main>
+	<h1>My roadmap</h1>
+	<Roles items={roadmap} />
 </main>
 
 <style>
-	#roadmap {
-		height: calc(100vh - 2rem);
-		/* display: flex; */
-		/* justify-content: center; */
-		/* align-items: center; */
-		/* flex-direction: column; */
+	main {
+		padding: 0;
 	}
 
-	.experience {
-		width: 10vw;
-		height: 80px;
-		margin: 0 2px 0 2px;
-		background-color: rebeccapurple;
+	h1 {
+		position: absolute;
+		clip-path: inset(50%);
+	}
+
+	@media (min-width: 1101px) {
+		main {
+			height: 100dvh;
+		}
+	}
+
+	@media (max-width: 768px) {
+		main {
+			padding-bottom: var(--nav-height);
+		}
 	}
 </style>

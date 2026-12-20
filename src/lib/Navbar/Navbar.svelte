@@ -1,4 +1,6 @@
 <script>
+	import { page } from '$app/stores';
+	import { afterNavigate } from '$app/navigation';
 	import HomeIcon from '$lib/Navbar/icons/HomeIcon.svelte';
 	import RoadMapIcon from '$lib/Navbar/icons/RoadmapIcon.svelte';
 	import EducationIcon from '$lib/Navbar/icons/EducationIcon.svelte';
@@ -6,109 +8,83 @@
 	import ContactIcon from '$lib/Navbar/icons/ContactIcon.svelte';
 	import ExpandIcon from '$lib/Navbar/icons/ExpandIcon.svelte';
 	import CollapseIcon from '$lib/Navbar/icons/CollapseIcon.svelte';
-	import { onMount } from 'svelte';
 
 	export let navbarColor = 'white';
 	export let hoverColor = 'red';
 	export let elementsColor = 'black';
 
-	let navbar;
-	let navbarCollapsed = true;
-	let navbarWidth = '5rem';
-	let navbarIcon = ExpandIcon;
+	const links = [
+		{ href: '/home', label: 'HOME', icon: HomeIcon },
+		{ href: '/roadmap', label: 'ROADMAP', icon: RoadMapIcon },
+		{ href: '/education', label: 'EDUCATION', icon: EducationIcon },
+		{ href: '/projects', label: 'PROJECTS', icon: ProjectsIcon },
+		{ href: '/contact', label: 'CONTACT', icon: ContactIcon }
+	];
 
-	let coverBackground;
+	let expanded = false;
 
-	const alternateNavbarState = () => {
-		navbarCollapsed = !navbarCollapsed;
-		navbarWidth = navbarCollapsed ? '5rem' : '14rem';
-		navbarIcon = navbarCollapsed ? ExpandIcon : CollapseIcon;
-		navbar.style.width = navbarWidth;
-		coverBackground.style.display = navbarCollapsed ? 'none' : 'block';
-		coverBackground.style.height = navbarCollapsed ? '0%' : '100%';
-	};
+	const close = () => (expanded = false);
 
-	onMount(() => {
-		navbar.addEventListener('transitionend', (event) => {
-			if (event.propertyName === 'width') {
-				document.querySelectorAll('.navbar-text').forEach((span) => {
-					span.style.display = navbarCollapsed ? 'none' : 'block';
-				});
-			}
-		});
-		navbar.addEventListener('transitionstart', (event) => {
-			if (event.propertyName === 'width' && navbarCollapsed) {
-				document.querySelectorAll('.navbar-text').forEach((span) => {
-					span.style.display = navbarCollapsed ? 'none' : 'block';
-					document.querySelector('.cover-background').style.height = '0%';
-				});
-			}
-		});
-	});
+	afterNavigate(close);
 </script>
 
-<nav class="navbar" bind:this={navbar} style="background-color: {navbarColor};">
+<svelte:window on:keydown={(e) => e.key === 'Escape' && close()} />
+
+<nav
+	class="navbar"
+	class:expanded
+	aria-label="Main"
+	style="background-color: {navbarColor}; color: {elementsColor}; --hover-color: {hoverColor};"
+>
 	<ul class="navbar-list">
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<a class="navbar-element-link" href="/home" style="color: {elementsColor};">
-				<HomeIcon color={elementsColor} />
-				<span class="navbar-text">HOME</span>
-			</a>
-		</li>
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<a class="navbar-element-link" href="/roadmap" style="color: {elementsColor};">
-				<RoadMapIcon color={elementsColor} />
-				<span class="navbar-text">ROADMAP</span>
-			</a>
-		</li>
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<a class="navbar-element-link" href="/education" style="color: {elementsColor};">
-				<EducationIcon color={elementsColor} />
-				<span class="navbar-text">EDUCATION</span>
-			</a>
-		</li>
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<a class="navbar-element-link" href="/projects" style="color: {elementsColor};">
-				<ProjectsIcon color={elementsColor} />
-				<span class="navbar-text">PROJECTS</span>
-			</a>
-		</li>
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<a class="navbar-element-link" href="/contact" style="color: {elementsColor};">
-				<ContactIcon color={elementsColor} />
-				<span class="navbar-text">CONTACT</span>
-			</a>
-		</li>
-		<li class="navbar-list-element" style="--hover-color: {hoverColor};">
-			<button class="cover" on:click={alternateNavbarState} aria-label="Toggle Navbar">
-				<svelte:component this={navbarIcon} color={elementsColor} />
+		{#each links as { href, label, icon }}
+			{@const active = $page.url.pathname.startsWith(href)}
+			<li class="navbar-list-element" class:active>
+				<a class="navbar-element-link" {href} aria-current={active ? 'page' : null}>
+					<svelte:component this={icon} color="currentColor" margin="0" />
+					<span class="navbar-text">{label}</span>
+				</a>
+			</li>
+		{/each}
+		<li class="navbar-list-element toggle">
+			<button
+				class="navbar-element-link"
+				on:click={() => (expanded = !expanded)}
+				aria-expanded={expanded}
+				aria-label="Toggle navbar"
+			>
+				<svelte:component
+					this={expanded ? CollapseIcon : ExpandIcon}
+					color="currentColor"
+					margin="0"
+				/>
 			</button>
 		</li>
 	</ul>
 </nav>
-<button
-	bind:this={coverBackground}
-	class="cover-background"
-	on:click={alternateNavbarState}
-	aria-label="Toggle Navbar"
-/>
+
+{#if expanded}
+	<button class="cover-background" on:click={close} tabindex="-1" aria-label="Close navbar" />
+{/if}
 
 <style>
 	.navbar {
-		width: 5rem;
-		height: 100vh;
+		width: var(--nav-width);
+		height: 100dvh;
 		position: fixed;
+		overflow: hidden;
 		transition: width 0.15s;
 		z-index: 9999;
 	}
 
+	.navbar.expanded {
+		width: 14rem;
+	}
+
 	.navbar-list {
 		list-style: none;
-		padding: 0;
-		margin: 0;
 		display: flex;
 		flex-direction: column;
-		align-items: center;
 		height: 100%;
 	}
 
@@ -117,19 +93,42 @@
 		transition: background-color 0.2s;
 	}
 
-	.navbar-list-element:hover {
+	@media (hover: hover) {
+		.navbar-list-element:hover {
+			background-color: color-mix(in srgb, var(--hover-color) 50%, transparent);
+		}
+	}
+
+	.navbar-list-element.active {
 		background-color: var(--hover-color);
 	}
 
-	.navbar-list-element:last-child {
+	.toggle {
 		margin-top: auto;
 	}
 
 	.navbar-element-link {
 		display: flex;
 		align-items: center;
-		height: 5rem;
+		gap: 1.5rem;
+		width: 100%;
+		height: var(--nav-width);
+		padding: 0 1.5rem;
+		color: inherit;
+		font: inherit;
+		background: none;
+		border: 0;
 		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.navbar-element-link:focus-visible {
+		outline: 2px solid currentColor;
+		outline-offset: -4px;
+	}
+
+	.navbar-element-link :global(svg) {
+		flex: none;
 	}
 
 	.navbar-text {
@@ -138,24 +137,18 @@
 		animation: fadeIn 0.2s;
 	}
 
+	.expanded .navbar-text {
+		display: block;
+	}
+
 	.cover-background {
-		display: none;
-		width: 100%;
-		height: 0%;
 		position: fixed;
+		inset: 0;
+		border: 0;
 		background-color: rgba(0, 0, 0, 0.6);
-		margin-left: 5rem;
 		animation: fadeIn 0.2s;
 		cursor: default;
 		z-index: 9998;
-	}
-
-	.cover {
-		all: unset;
-		display: inline-block;
-		cursor: pointer;
-		height: 5rem;
-		width: 100%;
 	}
 
 	@keyframes fadeIn {
@@ -164,6 +157,44 @@
 		}
 		to {
 			opacity: 1;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.navbar,
+		.navbar.expanded {
+			width: 100%;
+			height: var(--nav-height);
+			bottom: 0;
+			transition: none;
+		}
+
+		.navbar-list {
+			flex-direction: row;
+		}
+
+		.navbar-list-element {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.toggle,
+		.cover-background {
+			display: none;
+		}
+
+		.navbar-element-link {
+			flex-direction: column;
+			justify-content: center;
+			gap: 0.2rem;
+			height: var(--nav-height);
+			padding: 0;
+		}
+
+		.navbar-text {
+			display: block;
+			font-size: 0.6rem;
+			animation: none;
 		}
 	}
 </style>

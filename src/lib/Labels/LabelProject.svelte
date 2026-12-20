@@ -1,136 +1,224 @@
 <script>
-	import { onMount } from 'svelte';
-
 	export let name;
+	export let info = '';
 	export let url;
-	export let image1;
-	export let image1YDisplacement;
-	export let image1YDisplacementHover;
-	export let image1Scale = "100%";
-	export let image2;
-	export let image2YDisplacement;
-	export let image2YDisplacementHover;
-	export let image2WideStyle = false;
-	export let boxGradColour;
-	export let boxGradColourHover;
-
-	let link;
-	let image1Deg;
-	let image2Deg;
-	let image1Html;
-	let image2Html;
-
-	onMount(() => {
-		link.addEventListener('mouseenter', () => {
-			image1Deg.style.background = `linear-gradient(30deg, ${boxGradColourHover} 20%, transparent)`;
-			image2Deg.style.background = `linear-gradient(-30deg, ${boxGradColourHover} 20%, transparent)`;
-			image1Html.style.transform = `translateY(${image1YDisplacementHover}) scale(${image1Scale})`;
-			image2Html.style.transform = `translateY(${image2YDisplacementHover})`;
-		});
-		link.addEventListener('mouseleave', () => {
-			image1Deg.style.background = `linear-gradient(30deg, ${boxGradColour} 20%, transparent)`;
-			image2Deg.style.background = `linear-gradient(-30deg, ${boxGradColour} 20%, transparent)`;
-			image1Html.style.transform = `translateY(${image1YDisplacement}) scale(${image1Scale})`;
-			image2Html.style.transform = `translateY(${image2YDisplacement})`;
-		});
-
-		if (image2WideStyle === true) {
-			image2Html.style.width = "100%";
-			image2Html.style.height = "120%";
-		} else {
-			image2Html.style.width = "100%";
-			image2Html.style.height = "auto";
-		}
-	});
+	export let lang;
+	export let logoScale = 1;
+	export let screenshot;
+	export let focus = '50% 50%';
 </script>
 
-<a class="project-link" href={url} target="_blank" bind:this={link}>
-	<div class="project-image-box">
-		<img
-			class="project-image-lang"
-			src={image1}
-			alt={name}
-			style="transform: translateY({image1YDisplacement}) scale({image1Scale})"
-			bind:this={image1Html}
-		/>
-		<div
-			class="project-image-deg"
-			style="
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: linear-gradient(30deg, {boxGradColour} 20%, transparent);
-		pointer-events: none;
-		"
-			bind:this={image1Deg}
-		></div>
-		<h3 class="project-name">{name}</h3>
+<a class="project-link" href={url} target="_blank" rel="noopener noreferrer" aria-label={name}>
+	<div class="box lang-box">
+		<img class="lang" src={lang} alt="" style:scale={logoScale} />
 	</div>
-	<div class="project-image-box">
-		<img
-			class="project-image-prj"
-			src={image2}
-			alt={name}
-			style="transform: translateY({image2YDisplacement})"
-			bind:this={image2Html}
-		/>
-		<div
-			class="project-image-deg"
-			style="
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: linear-gradient(-30deg, {boxGradColour} 20%, transparent);
-		pointer-events: none;
-		"
-			bind:this={image2Deg}
-		></div>
+	<div class="box shot-box">
+		<img class="shot" src={screenshot} alt="{name} screenshot" style:object-position={focus} />
+	</div>
+	<div class="title">
+		<h2>{name}</h2>
+		{#if info}<p>{info}</p>{/if}
 	</div>
 </a>
 
 <style>
 	.project-link {
+		position: relative;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
 		width: 100%;
-		height: 100%;
-		display: flex;
-		justify-content: center;
 		overflow: hidden;
 		color: inherit;
+		-webkit-tap-highlight-color: transparent;
 	}
 
-	.project-name {
-		position: absolute;
-		margin: 0;
-		padding: 0;
-		top: 5%;
-		left: 2%;
-		text-transform: uppercase;
-		font-size: 45px;
+	.project-link:focus-visible {
+		outline: 3px solid var(--text-1);
+		outline-offset: -3px;
 	}
 
-	.project-image-box {
+	.box {
+		--angle: 30deg;
 		position: relative;
-		height: 100%;
-		width: 100%;
 		overflow: hidden;
 	}
 
-	.project-image-lang {
+	.shot-box {
+		--angle: -30deg;
+	}
+
+	.box::after {
+		content: '';
 		position: absolute;
-		width: 100%;
-		height: auto;
-		object-fit: cover;
+		inset: 0;
+		--wash: var(--colour);
+		background: linear-gradient(var(--angle), var(--wash) 20%, transparent var(--reach));
+		transition:
+			--wash 0.4s,
+			--reach 0.4s;
+		pointer-events: none;
+	}
+
+	.project-link:hover .box::after,
+	.project-link:focus-visible .box::after {
+		--wash: var(--colour-hover);
+		--reach: 85%;
+	}
+
+	.lang {
+		position: absolute;
+		top: 22%;
+		left: 50%;
+		translate: -50% 0;
+		height: 130%;
+		max-width: 90%;
+		object-fit: contain;
 		transition: transform 0.5s;
 	}
 
-	.project-image-prj {
+	.title {
 		position: absolute;
+		z-index: 1;
+		top: 0;
+		left: 0;
+		max-width: 50%;
+		padding: 1rem 1.5rem;
+		translate: 0 var(--shift, 0px);
+		transition: translate 0.3s;
+	}
+
+	h2 {
+		margin: 0;
+		font-size: clamp(1.4rem, 0.9rem + 1.6vw, 2.25rem);
+		text-transform: uppercase;
+	}
+
+	p {
+		margin: 0.25rem 0 0;
+		font-size: clamp(0.75rem, 0.6rem + 0.5vw, 1rem);
+		font-weight: 500;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.shot {
+		width: 100%;
+		height: 100%;
 		object-fit: cover;
 		transition: transform 0.5s;
-		mask-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 1));
+		mask-image: linear-gradient(
+			to right,
+			transparent 8%,
+			rgb(0 0 0 / 8%) 18%,
+			rgb(0 0 0 / 30%) 32%,
+			rgb(0 0 0 / 65%) 50%,
+			rgb(0 0 0 / 90%) 68%,
+			#000 85%
+		);
+	}
+
+	.project-link:hover .lang,
+	.project-link:focus-visible .lang {
+		transform: translateY(-8%) scale(1.05);
+	}
+
+	.project-link:hover .shot,
+	.project-link:focus-visible .shot {
+		transform: translateY(-2%) scale(1.1);
+	}
+
+	@media (min-width: 1101px) {
+		.project-link {
+			grid-template-columns: 3fr 5fr;
+		}
+
+		.title {
+			max-width: 60%;
+		}
+
+		.lang {
+			top: 29.5%;
+			height: 115%;
+		}
+
+		/* one gradient for the whole row, so there is no seam between the two boxes */
+		.box::after {
+			display: none;
+		}
+
+		.project-link::before {
+			content: '';
+			position: absolute;
+			inset: 0;
+			z-index: 1;
+			pointer-events: none;
+			--wash: var(--colour);
+			--reach: 61%;
+			background: linear-gradient(30deg, var(--wash) 12%, transparent var(--reach)),
+				linear-gradient(-30deg, var(--wash) 12%, transparent var(--reach));
+			transition:
+				--wash 0.4s,
+				--reach 0.4s;
+		}
+
+		.project-link:hover::before,
+		.project-link:focus-visible::before {
+			--wash: var(--colour-hover);
+			--reach: 48%;
+		}
+
+		.shot {
+			mask-image: linear-gradient(
+				to right,
+				transparent 6%,
+				rgb(0 0 0 / 8%) 14%,
+				rgb(0 0 0 / 30%) 25%,
+				rgb(0 0 0 / 65%) 40%,
+				rgb(0 0 0 / 90%) 54%,
+				#000 68%
+			);
+		}
+	}
+
+	@media (min-width: 769px) and (max-width: 1100px) {
+		.lang {
+			height: 100%;
+		}
+	}
+
+	@media (max-width: 768px) {
+		.project-link {
+			grid-template-columns: 1fr;
+		}
+
+		.title {
+			max-width: 100%;
+		}
+
+		.lang-box {
+			min-height: 11.5rem;
+		}
+
+		.shot-box {
+			--angle: 150deg;
+			height: clamp(9rem, 48vw, 16rem);
+		}
+
+		.lang {
+			top: 12%;
+			left: 68%;
+			height: 125%;
+		}
+
+		.shot {
+			mask-image: linear-gradient(
+				to bottom,
+				transparent 8%,
+				rgb(0 0 0 / 10%) 22%,
+				rgb(0 0 0 / 40%) 40%,
+				rgb(0 0 0 / 75%) 58%,
+				#000 78%
+			);
+		}
 	}
 </style>

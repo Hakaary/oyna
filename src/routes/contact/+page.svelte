@@ -1,92 +1,57 @@
 <script>
 	import LabelContact from '$lib/Labels/LabelContact.svelte';
+	import CvIcon from '$lib/Labels/icons/CvIcon.svelte';
+	import { contactLinks, cvPath } from '$lib/data/contact.js';
 
-	import LinkedInIcon from '$lib/Labels/icons/LinkedInIcon.svelte';
-	import MailIcon from '$lib/Labels/icons/MailIcon.svelte';
-	import GitHubIcon from '$lib/Labels/icons/GitHubIcon.svelte';
+	export let data;
 
-	const labelWidth = '190px';
-	const spacerWidth = '26px';
-
-	const links = {
-		LinkedIn: 'https://www.linkedin.com/in/luis-reyero-fernandez/',
-		Mail: 'mailto: luisreyero@hotmail.com',
-		GitHub: 'https://github.com/Hakaary/'
-	};
+	$: labels = data.hasCv
+		? [...contactLinks, { label: 'CV', link: cvPath, Icon: CvIcon, download: true }]
+		: contactLinks;
 </script>
 
-<main id="contact">
-	<span id="contact-msg">Ways of <span id="contact-msg-span">contact...</span></span>
-	<ul id="contact-list">
-		<li class="contact-item">
-			<LabelContact
-				color="var(--bg-4)"
-				label="LinkedIn"
-				Icon={LinkedInIcon}
-				width={labelWidth}
-				iconSize="2.3rem"
-				iconPaddingLeft="12px"
-				{spacerWidth}
-				link={links.LinkedIn}
-			/>
-		</li>
-		<li class="contact-item">
-			<LabelContact
-				color="var(--bg-4)"
-				label="Mail"
-				Icon={MailIcon}
-				width={labelWidth}
-				iconSize="2.3rem"
-				iconPaddingLeft="12px"
-				{spacerWidth}
-				link={links.Mail}
-			/>
-		</li>
-		<li class="contact-item">
-			<LabelContact
-				color="var(--bg-4)"
-				label="GitHub"
-				Icon={GitHubIcon}
-				width={labelWidth}
-				iconSize="2.3rem"
-				iconPaddingLeft="12px"
-				{spacerWidth}
-				link={links.GitHub}
-			/>
-		</li>
+<svelte:head>
+	<title>Contact | Luis Reyero</title>
+</svelte:head>
+
+<main>
+	<h1>Ways of <span>contact...</span></h1>
+	<ul>
+		{#each labels as { label, link, Icon, download }}
+			<li>
+				<LabelContact {label} {link} {Icon} {download} />
+			</li>
+		{/each}
 	</ul>
 </main>
 
 <style>
-	#contact-msg {
-		font-size: 40px;
-		color: var(--text-1);
-		margin-bottom: 60px;
+	main {
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 3rem;
 	}
 
-	#contact-msg-span {
+	h1 {
+		margin: 0;
+		font-size: clamp(1.75rem, 6vw, 2rem);
+		font-weight: inherit;
+		text-align: center;
+		color: var(--text-1);
+	}
+
+	h1 span {
 		color: var(--text-3);
 	}
 
-	#contact {
-		height: calc(100vh - 8rem);
+	ul {
+		list-style: none;
 		display: flex;
 		flex-direction: column;
-		padding-top: 6rem;
 		align-items: center;
-		transform: translateX(-2.2rem);
-	}
-
-	#contact-list {
-		list-style-type: none;
-		height: 360px;
-		display: flex;
-		flex-direction: column;
-		justify-content: space-around;
-	}
-
-	.contact-item {
-		display: flex;
-		align-items: center;
+		gap: 2rem;
 	}
 </style>

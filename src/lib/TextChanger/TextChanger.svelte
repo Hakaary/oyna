@@ -1,48 +1,55 @@
 <script>
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount } from 'svelte';
 
-	export let words = ['example1', 'example2'];
+	export let words = [];
 	export let color = 'white';
 
-	const space = '\u00A0';
-
-	let currentWordDisplay;
-	let currentIndex = 0;
-	let currentWord = words[currentIndex];
-	let interval;
-
-	const shuffleWord = () => {
-		currentIndex++;
-		if (currentIndex >= words.length) {
-			currentIndex = 0;
-		}
-		currentWord = space + words[currentIndex];
-		currentWordDisplay.textContent = currentWord;
-	};
+	let index = 0;
+	let still = false;
 
 	onMount(() => {
-		interval = setInterval(() => {
-			shuffleWord();
+		const query = window.matchMedia('(prefers-reduced-motion: reduce)');
+		still = query.matches;
+		const timer = setInterval(() => {
+			if (!still) index = (index + 1) % words.length;
 		}, 1000);
-	});
-
-	onDestroy(() => {
-		clearInterval(interval);
+		return () => clearInterval(timer);
 	});
 </script>
 
-<div id="scroller">
-	<span id="text" bind:this={currentWordDisplay} style="color: {color};">{space + words[0]}</span>
-</div>
+<span class="changer" style="color: {color}">
+	<!-- hidden copies keep the width of the longest word -->
+	{#each words as word}
+		<span class="ghost" aria-hidden="true">{word}</span>
+	{/each}
+	{#key index}
+		<span class="word" class:fade={!still}>{words[index]}</span>
+	{/key}
+</span>
 
 <style>
-	#scroller {
-		overflow: hidden;
-		position: relative;
+	.changer {
+		display: inline-grid;
+		vertical-align: baseline;
 	}
 
-	#text {
-		display: inline-block;
-		line-height: 1em;
+	.ghost,
+	.word {
+		grid-area: 1 / 1;
+		white-space: nowrap;
+	}
+
+	.ghost {
+		visibility: hidden;
+	}
+
+	.fade {
+		animation: fade 0.3s;
+	}
+
+	@keyframes fade {
+		from {
+			opacity: 0;
+		}
 	}
 </style>

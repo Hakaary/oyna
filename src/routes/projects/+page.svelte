@@ -1,87 +1,18 @@
 <script>
 	import LabelProject from '$lib/Labels/LabelProject.svelte';
-
-	let colourIt = 0;
-	let colours = ['rgb(205 65 43 / 50%)', 'rgb(39 52 58 / 90%)'];
-	const getNextColour = () => {
-		return colours[colourIt++ % colours.length];
-	};
-
-	// let boxGradColourHover = 'rgb(90 90 90 / 40%)';
-
-	let projects = [
-		{
-			name: 'Manga Reader',
-			url: 'https://github.com/Hakaary/manga-reader',
-			image1: '/langs/java.svg',
-			image1YDisplacement: '-16%',
-			image1YDisplacementHover: '-30%',
-			image1Scale: "120%",
-			image2: '/projects/manga_reader.png',
-			image2YDisplacement: '-22%',
-			image2YDisplacementHover: '-24%',
-			image2WideStyle: false,
-			boxGradColour: getNextColour()
-		},
-		{
-			name: 'Manga Web Scrapper',
-			url: 'https://github.com/Hakaary/rust-manga-scrapper',
-			image1: '/langs/rust.png',
-			image1YDisplacement: '-25%',
-			image1YDisplacementHover: '-35%',
-			image1Scale: "70%",
-			image2: '/projects/manga_web_scrapper.png',
-			image2YDisplacement: '0%',
-			image2YDisplacementHover: '-7%',
-			image2WideStyle: true,
-			boxGradColour: getNextColour()
-		},
-		{
-			name: 'Snake on CLI',
-			url: 'https://github.com/Hakaary/python-snake',
-			image1: '/langs/python.png',
-			image1YDisplacement: '-18%',
-			image1YDisplacementHover: '-28%',
-			image1Scale: "68%",
-			image2: '/projects/python_snake.png',
-			image2YDisplacement: '-44%',
-			image2YDisplacementHover: '-46%',
-			image2WideStyle: false,
-			boxGradColour: getNextColour()
-		},
-		{
-			name: 'Portfolio page',
-			url: 'https://github.com/Hakaary/oyna',
-			image1: '/langs/javascript.png',
-			image1YDisplacement: '-25%',
-			image1YDisplacementHover: '-35%',
-			image1Scale: "80%",
-			image2: '/langs/oyna.png',
-			image2YDisplacement: '0%',
-			image2YDisplacementHover: '-8%',
-			image2WideStyle: true,
-			boxGradColour: getNextColour()
-		}
-	];
+	import { projects } from '$lib/data/projects.js';
 </script>
 
+<svelte:head>
+	<title>Projects · Luis Reyero</title>
+</svelte:head>
+
 <main id="projects">
+	<h1>Projects</h1>
 	<ul class="projects-list">
 		{#each projects as project}
 			<li class="projects-list-element">
-				<LabelProject
-					name={project.name}
-					url={project.url}
-					image1={project.image1}
-					image1YDisplacement={project.image1YDisplacement}
-					image1YDisplacementHover={project.image1YDisplacementHover}
-					image1Scale={project.image1Scale}
-					image2={project.image2}
-					image2YDisplacement={project.image2YDisplacement}
-					image2YDisplacementHover={project.image2YDisplacementHover}
-					boxGradColour={project.boxGradColour}
-					image2WideStyle={project.image2WideStyle}
-				/>
+				<LabelProject {...project} />
 			</li>
 		{/each}
 	</ul>
@@ -89,20 +20,112 @@
 
 <style>
 	#projects {
-		padding: 0px;
-		height: 100vh;
+		padding: 0;
+	}
+
+	h1 {
+		position: absolute;
+		clip-path: inset(50%);
 	}
 
 	.projects-list {
-		height: 100%;
+		min-height: 100dvh;
 		list-style: none;
 		display: flex;
 		flex-direction: column;
-		overflow: hidden;
 	}
 
 	.projects-list-element {
 		display: flex;
-		flex: 1;
+		flex: 1 1 0;
+		min-height: 10.5rem;
+	}
+
+	.projects-list-element:nth-child(odd) {
+		--colour: rgb(205 65 43 / 50%);
+		--colour-hover: rgb(224 70 46 / 58%);
+	}
+
+	.projects-list-element:nth-child(even) {
+		--colour: rgb(39 52 58 / 90%);
+		--colour-hover: rgb(30 42 49 / 94%);
+	}
+
+	/* hovered row grows over its neighbours without moving them */
+	@media (min-width: 769px) and (hover: hover) {
+		.projects-list-element {
+			--grow: 0.8rem;
+			position: relative;
+		}
+
+		.projects-list-element :global(.project-link) {
+			position: absolute;
+			top: 0;
+			bottom: 0;
+			left: 0;
+			right: 0;
+			width: auto;
+			clip-path: inset(0);
+			transition:
+				top 0.3s,
+				bottom 0.3s,
+				clip-path 0.3s,
+				z-index 0s 0.3s;
+		}
+
+		.projects-list-element :global(.project-link:hover),
+		.projects-list-element :global(.project-link:focus-visible) {
+			--shift: var(--grow);
+			z-index: 1;
+			top: calc(var(--grow) * -1);
+			bottom: calc(var(--grow) * -1);
+			transition:
+				top 0.3s,
+				bottom 0.3s;
+		}
+
+		.projects-list-element:first-child :global(.project-link:hover),
+		.projects-list-element:first-child :global(.project-link:focus-visible) {
+			--shift: 0px;
+			top: 0;
+		}
+
+		.projects-list-element:last-child :global(.project-link:hover),
+		.projects-list-element:last-child :global(.project-link:focus-visible) {
+			bottom: 0;
+		}
+
+		/* cut away the part of the neighbours that the grown row covers, so it never shows through */
+		:global(
+				.projects-list-element:has(
+						+ .projects-list-element :is(.project-link:hover, .project-link:focus-visible)
+					)
+					.project-link
+			) {
+			clip-path: inset(0 0 var(--grow) 0);
+		}
+
+		:global(
+				.projects-list-element:has(:is(.project-link:hover, .project-link:focus-visible))
+					+ .projects-list-element
+					.project-link
+			) {
+			clip-path: inset(var(--grow) 0 0 0);
+		}
+	}
+
+	@media (max-width: 768px) {
+		#projects {
+			padding-bottom: var(--nav-height);
+		}
+
+		.projects-list {
+			min-height: calc(100dvh - var(--nav-height));
+		}
+
+		.projects-list-element {
+			flex: none;
+			min-height: 0;
+		}
 	}
 </style>
