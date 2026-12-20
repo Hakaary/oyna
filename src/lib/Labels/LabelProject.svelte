@@ -29,6 +29,7 @@
 		width: 100%;
 		overflow: hidden;
 		color: inherit;
+		background: var(--tone);
 		-webkit-tap-highlight-color: transparent;
 	}
 
