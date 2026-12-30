@@ -2,9 +2,19 @@
 	export let items = [];
 
 	let active = 0;
+
+	// every role reserves the height of the longest one, so title and lines stay put when switching
+	let highlights = [];
+	let stacks = [];
+
+	const tallest = (boxes) => Math.max(0, ...boxes.map((box) => box?.[0]?.blockSize ?? 0));
 </script>
 
-<ol style:--n={items.length}>
+<ol
+	style:--n={items.length}
+	style:--highlights="{tallest(highlights)}px"
+	style:--stack="{tallest(stacks)}px"
+>
 	{#each items as item, i}
 		<li class:active={i === active}>
 			<button
@@ -30,12 +40,23 @@
 					<h2>{item.title}</h2>
 					<p class="where">{item.organisation}{item.location ? `, ${item.location}` : ''}</p>
 					<p class="summary">{item.summary}</p>
-					<ul>
+					<ul class="highlights" bind:borderBoxSize={highlights[i]}>
 						{#each item.highlights as highlight}
 							<li>{highlight}</li>
 						{/each}
 					</ul>
-					<p class="stack">{item.stack.join(' · ')}</p>
+					<div class="stack" style:--groups={item.stack.length} bind:borderBoxSize={stacks[i]}>
+						{#each item.stack as { group, items: techs }}
+							<div class="group">
+								<h3>{group}</h3>
+								<ul>
+									{#each techs as tech}
+										<li>{tech}</li>
+									{/each}
+								</ul>
+							</div>
+						{/each}
+					</div>
 				</div>
 			</div>
 		</li>
@@ -140,22 +161,50 @@
 		font-weight: 500;
 	}
 
-	.body ul {
+	.highlights {
 		margin: 1rem 0 0;
 		padding-left: 1.25rem;
 		font-weight: 500;
 	}
 
-	.body li {
+	.highlights li {
 		margin-top: 0.4rem;
 	}
 
 	.stack {
-		margin-top: 1.25rem;
-		font-size: 0.85rem;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem 1.25rem;
+		margin-top: 1.75rem;
+	}
+
+	.group {
+		padding-top: 0.7rem;
+		border-top: 3px solid var(--rust);
+	}
+
+	/* two per row: an odd one at the end takes the whole row */
+	@media (max-width: 1100px) {
+		.group:last-child:nth-child(odd) {
+			grid-column: 1 / -1;
+		}
+	}
+
+	h3 {
+		margin: 0;
+		font-size: clamp(0.75rem, 0.6rem + 0.5vw, 1rem);
 		font-weight: 500;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.group ul {
+		margin: 0.4rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-size: 1.15rem;
+		line-height: 1.35;
 	}
 
 	@media (min-width: 1101px) {
@@ -246,7 +295,9 @@
 
 		.body {
 			display: grid;
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			grid-template-rows: repeat(3, auto) minmax(var(--highlights), auto) minmax(var(--stack), auto);
+			column-gap: 2.5rem;
 			align-content: center;
 			height: 100%;
 			padding: 1.25rem 2.5rem;
@@ -273,40 +324,73 @@
 			font-size: 1.15rem;
 		}
 
-		.body ul {
+		.highlights {
 			max-width: 34rem;
 			font-size: 1.1rem;
 		}
 
-		.stack {
-			font-size: 0.95rem;
-		}
-	}
-
-	@media (min-width: 1400px) {
-		.body {
-			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-			column-gap: 3rem;
-		}
-
 		.body .period,
 		h2,
-		.where {
+		.where,
+		.stack {
 			grid-column: 1 / -1;
 		}
 
-		.summary {
-			grid-column: 1;
-		}
-
-		.body ul {
-			grid-column: 2;
-			grid-row: 4 / 6;
-			margin-top: 1.5rem;
+		/* padding, not margin, so the measured height includes it */
+		.body .highlights {
+			align-self: start;
+			margin-top: 0;
+			padding-top: 1.5rem;
 		}
 
 		.stack {
-			grid-column: 1;
+			grid-template-columns: repeat(var(--groups), minmax(0, 1fr));
+			align-self: start;
+			margin-top: 0;
+			padding-top: 2.5rem;
+		}
+
+		.group ul {
+			font-size: 1.35rem;
+		}
+	}
+
+	/* short windows: tighten everything so the five-line column still fits */
+	@media (min-width: 1101px) and (max-height: 760px) {
+		.summary,
+		.highlights {
+			font-size: 1rem;
+		}
+
+		.summary {
+			margin-top: 1rem;
+		}
+
+		.body .highlights {
+			padding-top: 1rem;
+		}
+
+		.stack {
+			padding-top: 1.5rem;
+		}
+
+		.group ul {
+			font-size: 1.1rem;
+		}
+	}
+
+	@media (min-width: 1101px) and (max-height: 640px) {
+		.summary,
+		.highlights {
+			font-size: 0.9rem;
+		}
+
+		.stack {
+			padding-top: 1rem;
+		}
+
+		.group ul {
+			font-size: 0.95rem;
 		}
 	}
 </style>

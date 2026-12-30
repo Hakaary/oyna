@@ -1,15 +1,15 @@
 <script>
 	import Roles from '$lib/Roles/Roles.svelte';
-	import { roadmap } from '$lib/data/roadmap.js';
+	import { experience } from '$lib/data/experience.js';
 </script>
 
 <svelte:head>
-	<title>Roadmap · Luis Reyero</title>
+	<title>Experience · Luis Reyero</title>
 </svelte:head>
 
 <main>
-	<h1>My roadmap</h1>
-	<Roles items={roadmap} />
+	<h1>Experience</h1>
+	<Roles items={experience} />
 </main>
 
 <style>
