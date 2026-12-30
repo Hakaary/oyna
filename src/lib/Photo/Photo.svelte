@@ -14,7 +14,7 @@
 		aspect-ratio: 4 / 5;
 		border-radius: var(--radius);
 		overflow: hidden;
-		background: linear-gradient(30deg, var(--bg-3), transparent 70%), var(--bg-4);
+		background: linear-gradient(30deg, var(--rust), transparent 70%), var(--ink);
 	}
 
 	img {

@@ -34,7 +34,7 @@
 	}
 
 	.project-link:focus-visible {
-		outline: 3px solid var(--text-1);
+		outline: 3px solid var(--text);
 		outline-offset: -3px;
 	}
 

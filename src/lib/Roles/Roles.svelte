@@ -60,7 +60,7 @@
 		align-content: center;
 		grid-template-rows: auto 0fr;
 		overflow: hidden;
-		background: var(--bg-4);
+		background: var(--ink);
 		transition:
 			grid-template-rows 0.4s,
 			background-color 0.4s;
@@ -90,7 +90,7 @@
 	}
 
 	.rest:focus-visible {
-		outline: 3px solid var(--text-1);
+		outline: 3px solid var(--text);
 		outline-offset: -3px;
 	}
 

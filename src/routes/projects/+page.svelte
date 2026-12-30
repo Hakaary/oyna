@@ -43,19 +43,27 @@
 
 	/* same tones as the page background, so the rows blend with it */
 	.projects-list-element:nth-child(odd) {
-		--tone: var(--bg-shape);
+		--tone: var(--rust-dim);
 		--colour: color-mix(in srgb, var(--tone) 75%, transparent);
-		--colour-hover: color-mix(in srgb, color-mix(in srgb, var(--bg-3) 32%, var(--bg-1)) 80%, transparent);
+		--colour-hover: color-mix(
+			in srgb,
+			color-mix(in srgb, var(--rust) 38%, var(--surface)) 80%,
+			transparent
+		);
 	}
 
 	.projects-list-element:nth-child(even) {
-		--tone: var(--bg-1);
+		--tone: var(--surface);
 		--colour: color-mix(in srgb, var(--tone) 90%, transparent);
-		--colour-hover: color-mix(in srgb, color-mix(in srgb, var(--bg-1) 85%, black) 94%, transparent);
+		--colour-hover: color-mix(
+			in srgb,
+			color-mix(in srgb, var(--surface) 85%, black) 94%,
+			transparent
+		);
 	}
 
 	/* hovered row grows over its neighbours without moving them */
-	@media (min-width: 769px) and (hover: hover) {
+	@media (min-width: 769px) {
 		.projects-list-element {
 			--grow: 0.8rem;
 			position: relative;

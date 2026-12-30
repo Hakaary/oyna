@@ -40,11 +40,11 @@
 		font-size: clamp(1.75rem, 6vw, 2rem);
 		font-weight: inherit;
 		text-align: center;
-		color: var(--text-1);
+		color: var(--text);
 	}
 
 	h1 span {
-		color: var(--text-3);
+		color: var(--muted);
 	}
 
 	ul {

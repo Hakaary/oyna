@@ -13,7 +13,9 @@
 		target={link.startsWith('http') ? '_blank' : null}
 		rel="noopener noreferrer"
 	>
-		<span class="square-icon"><svelte:component this={Icon} color="white" size="2.3rem" /></span>
+		<span class="square-icon"
+			><svelte:component this={Icon} color="var(--text)" size="2.3rem" /></span
+		>
 		{label}
 	</a>
 </div>
@@ -31,13 +33,13 @@
 		height: 70px;
 		padding-left: 12px;
 		border-radius: var(--radius);
-		background-color: var(--bg-4);
+		background-color: var(--ink);
 		display: flex;
 		align-items: center;
 		gap: 26px;
 		transition: transform 0.3s;
 		text-decoration: none;
-		color: var(--text-1);
+		color: var(--text);
 	}
 
 	.square:hover {
@@ -54,7 +56,7 @@
 	}
 
 	.square:focus-visible {
-		outline: 2px solid var(--text-1);
+		outline: 2px solid var(--text);
 		outline-offset: 4px;
 	}
 
@@ -66,7 +68,7 @@
 		width: 18px;
 		height: 30px;
 		margin-top: -15px;
-		background-color: var(--bg-4);
+		background-color: var(--ink);
 		clip-path: polygon(100% 50%, 0 0, 0 100%);
 		transition: width 0.3s;
 	}

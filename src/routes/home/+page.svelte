@@ -33,7 +33,7 @@
 		<h1>Luis Reyero</h1>
 		<p class="role">developer</p>
 		<p class="window">
-			and this is my <TextChanger color="var(--text-3)" {words} /><br />to the world
+			and this is my <TextChanger color="var(--muted)" {words} /><br />to the world
 		</p>
 	</div>
 	<Photo src={photoSrc} />
@@ -72,12 +72,12 @@
 	}
 
 	.role {
-		color: var(--text-3);
+		color: var(--muted);
 	}
 
 	.window {
 		margin-top: 2.5rem;
-		color: var(--text-1);
+		color: var(--text);
 	}
 
 	#home :global(.photo) {

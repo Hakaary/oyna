@@ -1,25 +1,13 @@
 <script>
 	import { page } from '$app/stores';
 	import { afterNavigate } from '$app/navigation';
-	import HomeIcon from '$lib/Navbar/icons/HomeIcon.svelte';
-	import RoadMapIcon from '$lib/Navbar/icons/RoadmapIcon.svelte';
-	import EducationIcon from '$lib/Navbar/icons/EducationIcon.svelte';
-	import ProjectsIcon from '$lib/Navbar/icons/ProjectsIcon.svelte';
-	import ContactIcon from '$lib/Navbar/icons/ContactIcon.svelte';
+	import { links } from '$lib/Navbar/links.js';
 	import ExpandIcon from '$lib/Navbar/icons/ExpandIcon.svelte';
 	import CollapseIcon from '$lib/Navbar/icons/CollapseIcon.svelte';
 
 	export let navbarColor = 'white';
 	export let hoverColor = 'red';
 	export let elementsColor = 'black';
-
-	const links = [
-		{ href: '/home', label: 'HOME', icon: HomeIcon },
-		{ href: '/roadmap', label: 'ROADMAP', icon: RoadMapIcon },
-		{ href: '/education', label: 'EDUCATION', icon: EducationIcon },
-		{ href: '/projects', label: 'PROJECTS', icon: ProjectsIcon },
-		{ href: '/contact', label: 'CONTACT', icon: ContactIcon }
-	];
 
 	let expanded = false;
 
@@ -75,6 +63,8 @@
 		overflow: hidden;
 		transition: width 0.15s;
 		z-index: 9999;
+		/* stays put while pages slide */
+		view-transition-name: navbar;
 	}
 
 	.navbar.expanded {
@@ -85,6 +75,8 @@
 		list-style: none;
 		display: flex;
 		flex-direction: column;
+		/* page tabs sit in the middle of the bar */
+		justify-content: center;
 		height: 100%;
 	}
 
@@ -103,8 +95,10 @@
 		background-color: var(--hover-color);
 	}
 
+	/* pinned to the bottom, out of the flow so it doesn't push the tabs off centre */
 	.toggle {
-		margin-top: auto;
+		position: absolute;
+		bottom: 0;
 	}
 
 	.navbar-element-link {
@@ -113,7 +107,8 @@
 		gap: 1.5rem;
 		width: 100%;
 		height: var(--nav-width);
-		padding: 0 1.5rem;
+		/* centres the 2rem icon whatever the bar width */
+		padding: 0 calc((var(--nav-width) - 2rem) / 2);
 		color: inherit;
 		font: inherit;
 		background: none;
